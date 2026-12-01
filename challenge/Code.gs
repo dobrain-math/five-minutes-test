@@ -7,7 +7,8 @@
  * 배포: 배포 → 배포 관리 → 연필 → 버전 «새 버전» → 배포 (주소가 그대로다. «새 배포»는 주소가 바뀐다)
  *
  * 탭 (A열·1행은 여백, 표는 B2 부터)
- *   명단  : 선생님이 이름·나이를 적으면 옆 칸에 4자리 챌린지 코드가 생기고 «이름(코드)» 학생 탭이 생긴다
+ *   명단  : 선생님이 이름·나이·강사를 적으면 옆 칸에 4자리 챌린지 코드(강사 번호 2자리 + 학생 번호 2자리)가 생기고
+ *           «이름(코드)» 학생 탭이 생긴다. 코드는 한 번 생기면 강사를 바꿔도 그대로 — 다시 받으려면 코드 칸을 지운다
  *   기록  : 앱이 채점할 때마다 한 줄씩 쓴다(전체 학생, 풀 때마다 한 줄 — 같은 날 여러 줄도 된다). 손으로 고치지 않는다
  *   이름(코드) : 기록 중 그 학생 줄만 날짜순으로 보여 주고 정답률 꺾은선을 그린다(FILTER 수식)
  *
@@ -19,7 +20,7 @@
 
 const ROSTER = '명단';
 const LOG = '기록';
-const ROSTER_HEAD = ['이름', '나이', '챌린지 코드', '메모'];
+const ROSTER_HEAD = ['이름', '나이', '강사', '챌린지 코드', '메모'];
 const LOG_HEAD = [
 	'기록 시각',
 	'날짜',
@@ -35,7 +36,33 @@ const LOG_HEAD = [
 ];
 /** 앱 src/data/ages.ts 와 같은 목록 — 명단 «나이» 칸 드롭다운 */
 const AGES = ['5세', '6세', '7세', '초1', '초2', '초3', '초4', '초5', '초6', '중1'];
-const ROSTER_TYPES = ['TEXT', 'DROPDOWN', 'TEXT', 'TEXT'];
+/** 명단 «강사» 칸 드롭다운. 앞 두 자리가 챌린지 코드 앞 두 자리(2026-12-01). 강사가 늘면 맨 뒤에 이어 붙인다 */
+const TEACHERS = [
+	'00 김문정',
+	'01 최규희',
+	'02 현지원',
+	'03 신성은',
+	'04 안성희',
+	'05 차희경',
+	'06 윤지원',
+	'07 차희진',
+	'08 김희영',
+	'09 김하영',
+	'10 서혜림',
+	'11 양윤진',
+	'12 강정윤',
+	'13 이현주',
+	'14 전양숙',
+	'15 백지영',
+];
+/** 드롭다운 칸 이름 → 고를 목록 */
+const CHOICES = { 나이: AGES, 강사: TEACHERS };
+const ROSTER_TYPES = ['TEXT', 'DROPDOWN', 'DROPDOWN', 'TEXT', 'TEXT'];
+// 명단 칸 순서(0부터)
+const R_NAME = 0;
+const R_AGE = 1;
+const R_TEACHER = 2;
+const R_CODE = 3;
 const LOG_TYPES = ['TEXT', 'TEXT', 'TEXT', 'TEXT', 'TEXT', 'TEXT', 'TEXT', 'DOUBLE', 'DOUBLE', 'DOUBLE', 'DOUBLE'];
 const TZ = 'Asia/Seoul';
 const TOP = 2; // 머리글 줄(1행은 여백)
@@ -51,10 +78,11 @@ function onOpen() {
 		.addToUi();
 }
 
-/** 명단 «이름» 칸을 고치면 코드·학생 탭을 바로 만든다 */
+/** 명단 «이름»·«강사» 칸을 고치면 코드·학생 탭을 바로 만든다 */
 function onEdit(e) {
 	const sheet = e.range.getSheet();
-	if (sheet.getName() !== ROSTER || e.range.getColumn() !== LEFT) return;
+	const col = e.range.getColumn();
+	if (sheet.getName() !== ROSTER || (col !== LEFT + R_NAME && col !== LEFT + R_TEACHER)) return;
 	syncRoster();
 }
 
@@ -62,15 +90,16 @@ function onEdit(e) {
 
 function ensureSheets_() {
 	const ss = SpreadsheetApp.getActive();
-	const legacy = {};
 	const make = (name, head, types, widths) => {
 		const old = ss.getSheetByName(name);
-		// B2 머리글이 맞으면 새 모양 그대로 쓴다
-		if (old && old.getRange(TOP, LEFT).getValue() === head[0]) return old;
-		// NOTE: 옛 모양(A1 부터) 탭이 남아 있으면 이름을 «(옛)»으로 바꿔 두고 새로 만든다 —
-		// 옛 명단을 새 스크립트가 B열부터 읽어 코드가 맞아도 로그인이 안 됐다(2026-11-17)
+		// B2 부터 머리글 줄이 모두 맞으면 새 모양 그대로 쓴다
+		if (old && old.getRange(TOP, LEFT, 1, head.length).getValues()[0].join('|') === head.join('|'))
+			return old;
+		// NOTE: 옛 모양 탭(A1 부터 · «강사» 칸 없는 4칸 명단 등)은 이름을 «(옛)»으로 바꿔 두고 새로 만든다 —
+		// 칸 순서가 달라 코드가 맞아도 로그인이 안 된다(2026-11-17). 옛 학생은 옮기지 않는다
+		// (2026-12-01 강사 칸을 넣을 때 테스트 학생뿐이라 다시 적기로 함)
 		if (old) {
-			legacy[name] = old;
+			retireTable_(name);
 			old.setName(spareName_(name + '(옛)'));
 		}
 		const sh = ss.insertSheet(name);
@@ -82,7 +111,7 @@ function ensureSheets_() {
 		ROSTER,
 		ROSTER_HEAD,
 		ROSTER_TYPES,
-		[110, 80, 100, 220],
+		[110, 80, 110, 100, 220],
 	);
 	const log = make(
 		LOG,
@@ -95,7 +124,6 @@ function ensureSheets_() {
 		const sh = ss.getSheetByName(n);
 		if (sh && sh.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sh);
 	});
-	if (legacy[ROSTER]) moveRoster_(legacy[ROSTER], roster);
 	return { roster, log };
 }
 
@@ -107,27 +135,20 @@ function spareName_(name) {
 	return title;
 }
 
-/**
- * 옛 명단(A열 이름 · B열 코드 · C열 메모, 1행 머리글)의 학생을 새 명단 표로 옮긴다. 코드는 그대로.
- * 옛 학생 탭 «이름(코드)»은 옛 기록을 가리키므로 «이름(코드) 옛»으로 비켜 두고 새로 만든다.
- */
-function moveRoster_(old, roster) {
-	const ss = SpreadsheetApp.getActive();
-	old
-		.getDataRange()
-		.getValues()
-		.slice(1)
-		.forEach((r) => {
-			const name = String(r[0]).trim();
-			const code = code_(r[1]);
-			if (!name) return;
-			append_(ROSTER, roster, [name, '', code, String(r[2] || '')]);
-			const tab = ss.getSheetByName(name + '(' + code + ')');
-			if (tab) tab.setName(spareName_(name + '(' + code + ') 옛'));
-		});
-	// 표 API(Sheets)로 쓴 줄을 아래 syncRoster 가 읽을 수 있게 먼저 반영
-	SpreadsheetApp.flush();
-	syncRoster();
+/** 옛 탭의 표 이름을 비켜 둔다 — 표 이름은 시트 안에서 하나뿐이라 새 표를 같은 이름으로 만들 수 없다 */
+function retireTable_(name) {
+	const id = tableId_(name);
+	if (!id) return;
+	let title = name + '_옛';
+	for (let n = 2; tableId_(title); n++) title = name + '_옛' + n;
+	try {
+		Sheets.Spreadsheets.batchUpdate(
+			{ requests: [{ updateTable: { table: { tableId: id, name: title }, fields: 'name' } }] },
+			SpreadsheetApp.getActive().getId(),
+		);
+	} catch (err) {
+		// 못 바꾸면 새 명단은 표 대신 줄무늬 서식으로 만들어진다(table_)
+	}
 }
 
 /** A열·1행 여백을 작게, B2 에 머리글, 열 폭 */
@@ -147,7 +168,7 @@ function frame_(sh, head, widths, textBody) {
 /**
  * 스프레드시트 «표»로 만든다(Sheets API 서비스 필요). 머리글부터 지금 마지막 줄까지 표가 된다.
  * 표 이름 = 탭 이름(기록을 쓸 때 이 이름으로 표를 찾는다).
- * 실패하면 줄무늬 서식 + 나이 드롭다운으로 대신하고 실패 이유(글)를 돌려준다. 성공하면 ''.
+ * 실패하면 줄무늬 서식 + 드롭다운(나이·강사)으로 대신하고 실패 이유(글)를 돌려준다. 성공하면 ''.
  */
 function table_(sh, name, head, types) {
 	const last = Math.max(sh.getLastRow(), TOP + 1);
@@ -175,7 +196,7 @@ function table_(sh, name, head, types) {
 										col.dataValidationRule = {
 											condition: {
 												type: 'ONE_OF_LIST',
-												values: AGES.map((a) => ({ userEnteredValue: a })),
+												values: CHOICES[h].map((a) => ({ userEnteredValue: a })),
 											},
 										};
 									return col;
@@ -197,7 +218,7 @@ function table_(sh, name, head, types) {
 		types.forEach((t, i) => {
 			if (t !== 'DROPDOWN') return;
 			sh.getRange(TOP + 1, LEFT + i, sh.getMaxRows() - TOP, 1).setDataValidation(
-				SpreadsheetApp.newDataValidation().requireValueInList(AGES, true).build(),
+				SpreadsheetApp.newDataValidation().requireValueInList(CHOICES[head[i]], true).build(),
 			);
 		});
 		return String((err && err.message) || err);
@@ -246,19 +267,20 @@ function rows_(sh, width) {
 		.filter((r) => r.values.some((v) => v !== ''));
 }
 
-/** 이름은 있는데 코드가 없는 줄에 코드를 주고, 학생 탭이 없으면 만든다 */
+/** 이름·강사는 있는데 코드가 없는 줄에 코드를 주고, 학생 탭이 없으면 만든다 */
 function syncRoster() {
 	const { roster } = ensureSheets_();
 	const rows = rows_(roster, ROSTER_HEAD.length);
-	const used = new Set(rows.map((r) => code_(r.values[2])).filter(Boolean));
+	const used = new Set(rows.map((r) => code_(r.values[R_CODE])).filter(Boolean));
 	rows.forEach((r) => {
-		const name = String(r.values[0]).trim();
+		const name = String(r.values[R_NAME]).trim();
 		if (!name) return;
-		let code = code_(r.values[2]);
+		let code = code_(r.values[R_CODE]);
 		if (!code) {
-			code = newCode_(used);
+			code = newCode_(String(r.values[R_TEACHER]), used);
+			if (!code) return; // 강사를 아직 안 골랐거나 그 반 번호가 다 찼다
 			used.add(code);
-			roster.getRange(r.row, LEFT + 2).setNumberFormat('@').setValue(code);
+			roster.getRange(r.row, LEFT + R_CODE).setNumberFormat('@').setValue(code);
 		}
 		studentTab_(name, code);
 	});
@@ -272,12 +294,18 @@ function code_(v) {
 	return /^\d{1,4}$/.test(s) ? ('000' + s).slice(-4) : s;
 }
 
-/** 1000~9999 중 아직 안 쓴 번호(앞자리 0 없음 — 학생이 헷갈리지 않게) */
-function newCode_(used) {
-	for (;;) {
-		const code = String(1000 + Math.floor(Math.random() * 9000));
+/**
+ * «강사 번호 2자리 + 그 반에서 아직 안 쓴 가장 작은 번호 01~99»(2026-12-01 원장님 요청, 옛 1000~9999 무작위는 폐기).
+ * 강사 칸이 «02 현지원» 꼴이 아니거나 99번까지 다 찼으면 ''
+ */
+function newCode_(teacher, used) {
+	const m = /^(\d{2})\s/.exec(teacher.trim() + ' ');
+	if (!m) return '';
+	for (let n = 1; n <= 99; n++) {
+		const code = m[1] + ('0' + n).slice(-2);
 		if (!used.has(code)) return code;
 	}
+	return '';
 }
 
 function studentTab_(name, code) {
@@ -317,10 +345,10 @@ function login_(name, code) {
 	code = String(code || '').trim();
 	const { roster } = ensureSheets_();
 	const hit = rows_(roster, ROSTER_HEAD.length).find(
-		(r) => String(r.values[0]).trim() === name && code_(r.values[2]) === code,
+		(r) => String(r.values[R_NAME]).trim() === name && code_(r.values[R_CODE]) === code,
 	);
 	if (!name || !code || !hit) return { ok: false, error: 'wrong' };
-	return { ok: true, name: name, code: code, age: String(hit.values[1] || '') };
+	return { ok: true, name: name, code: code, age: String(hit.values[R_AGE] || '') };
 }
 
 /** 그 학생의 기록(오래된 것부터) */

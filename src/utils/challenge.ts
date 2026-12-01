@@ -11,8 +11,8 @@ export const CHALLENGE_URL: string =
 	'https://script.google.com/macros/s/AKfycbwWD8s_xmb0QpFVUWLIaYi5NJMv8wj6E4GD0Zpv8eFJIqAwD6Z3oco214VHTffSC0U1/exec';
 
 /**
- * 챌린지 코드: 네 자리 숫자 0000~9999. 시트가 새로 주는 코드는 1000~9999(newCode_)지만
- * 선생님이 시트에서 0000 처럼 직접 바꿔 쓸 수 있다(2026-11-17)
+ * 챌린지 코드: 네 자리 숫자 0000~9999. 시트가 새로 주는 코드는 «강사 번호 2자리 + 학생 번호 2자리»
+ * (0201 = 02 현지원 선생님 반 1번, newCode_, 2026-12-01). 선생님이 시트에서 직접 바꿔 쓸 수도 있다
  */
 export const isChallengeCode = (code: string) => /^\d{4}$/.test(code);
 
