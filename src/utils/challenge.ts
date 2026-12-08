@@ -80,6 +80,63 @@ export function groupByDate(history: ChallengeDay[]) {
 		.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
+/** 'YYYY-MM-DD' 하루 앞으로 — 한국 날짜 글자끼리 계산(UTC 정오로 두어 시간대 흔들림 없음) */
+const prevDate = (date: string) =>
+	new Date(Date.parse(`${date}T12:00:00Z`) - 86_400_000)
+		.toISOString()
+		.slice(0, 10);
+
+/**
+ * «N일째 연속 학습 중!»(2026-12-08): 오늘까지 하루도 안 빠진 날 수.
+ * 오늘 아직 안 풀었으면 어제까지로 센다 — 오늘이 끝나기 전엔 끊긴 게 아니다
+ */
+export function streakDays(history: ChallengeDay[], now = Date.now()) {
+	const dates = new Set(history.map((h) => h.date));
+	let day = kstDate(now);
+	if (!dates.has(day)) day = prevDate(day);
+	let count = 0;
+	while (dates.has(day)) {
+		count++;
+		day = prevDate(day);
+	}
+	return count;
+}
+
+/** done 참여 · missed 빠짐(빨강) · today 오늘 아직 · future 앞날 · before 처음 기록 전 */
+export type CalendarStatus = 'done' | 'missed' | 'today' | 'future' | 'before';
+
+/**
+ * 챌린지 기록 화면 맨 위 이번 달 달력(2026-12-08). 빨강(missed)은 처음 기록한 날 이후의 지난날만 —
+ * 챌린지를 시작하기 전 날짜까지 빨강이면 억울하다. 주말도 평일과 같게 센다
+ */
+export function monthCalendar(history: ChallengeDay[], now = Date.now()) {
+	const today = kstDate(now);
+	const [year, month] = today.split('-').map(Number);
+	const dates = new Set(history.map((h) => h.date));
+	const first = [...dates].sort()[0];
+	const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+	const days = Array.from({ length: count }, (_, i) => {
+		const date = `${today.slice(0, 8)}${String(i + 1).padStart(2, '0')}`;
+		const status: CalendarStatus = dates.has(date)
+			? 'done'
+			: date === today
+				? 'today'
+				: date > today
+					? 'future'
+					: first === undefined || date < first
+						? 'before'
+						: 'missed';
+		return { day: i + 1, date, status };
+	});
+	return {
+		year,
+		month,
+		/** 1일의 요일(0 일요일) — 달력 앞 빈칸 수 */
+		firstWeekday: new Date(Date.UTC(year, month - 1, 1)).getUTCDay(),
+		days,
+	};
+}
+
 export function loginError(error: LoginFailure) {
 	if (error === 'network')
 		return '기록 시트에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';

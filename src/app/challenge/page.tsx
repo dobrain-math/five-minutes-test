@@ -6,9 +6,13 @@ import { useTestSessionStore } from '@/store/useTestSessionStore.ts';
 import * as brand from '@/styles/brand.css.ts';
 import * as layout from '@/styles/utility.css.ts';
 import {
+	type CalendarStatus,
+	type ChallengeDay,
 	challengeDays,
 	login as fetchLogin,
 	groupByDate,
+	monthCalendar,
+	streakDays,
 } from '@/utils/challenge.ts';
 import { formatCardDate } from '@/utils/formatDate.ts';
 import * as s from './page.css.ts';
@@ -16,6 +20,63 @@ import * as s from './page.css.ts';
 /** 'YYYY-MM-DD'(한국 날짜) → 「12월 5일(금)」 */
 const dayTitle = (date: string) =>
 	formatCardDate(new Date(`${date}T12:00:00+09:00`).getTime());
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const STATUS_LABEL: Record<CalendarStatus, string> = {
+	done: '참여',
+	missed: '미참여',
+	today: '오늘',
+	future: '',
+	before: '',
+};
+
+/** 기록 화면 맨 위: «N일째 연속 학습 중!» + 이번 달 달력(참여 파랑 · 빠진 날 빨강, 2026-12-08) */
+function ChallengeCalendar({ history }: { history: ChallengeDay[] }) {
+	const streak = streakDays(history);
+	const { month, firstWeekday, days } = monthCalendar(history);
+	return (
+		<section className={`${layout.card} ${s.calendarCard}`}>
+			<div className={s.calendarHeader}>
+				<h2 className={s.streak}>
+					{streak > 0
+						? `${streak}일째 연속 학습 중!`
+						: '오늘부터 연속 학습을 시작해 보세요!'}
+				</h2>
+				<span className={s.calendarMonth}>{month}월</span>
+			</div>
+			<ol className={s.calendarGrid}>
+				{WEEKDAYS.map((w) => (
+					<li key={w} className={s.weekday} aria-hidden>
+						{w}
+					</li>
+				))}
+				{days.map(({ day, status }) => (
+					<li
+						key={day}
+						className={s.calendarDay}
+						data-status={status}
+						style={
+							day === 1 ? { gridColumnStart: firstWeekday + 1 } : undefined
+						}
+						aria-label={`${month}월 ${day}일 ${STATUS_LABEL[status]}`.trim()}
+					>
+						{day}
+					</li>
+				))}
+			</ol>
+			<div className={s.legend} aria-hidden>
+				<span className={s.legendItem}>
+					<span className={s.legendDot} data-status="done" />
+					참여
+				</span>
+				<span className={s.legendItem}>
+					<span className={s.legendDot} data-status="missed" />
+					미참여
+				</span>
+			</div>
+		</section>
+	);
+}
 
 /**
  * 챌린지 기록만 보는 화면(2026-12-08) — 리포트 아래에 쌓이니 지저분해서 따로 뺐다.
@@ -66,6 +127,7 @@ export default function ChallengePage() {
 			</header>
 
 			<div className={`${layout.container.narrow} ${layout.content}`}>
+				<ChallengeCalendar history={login.history} />
 				{groups.length === 0 ? (
 					<p className={s.empty}>아직 챌린지 기록이 없습니다.</p>
 				) : (

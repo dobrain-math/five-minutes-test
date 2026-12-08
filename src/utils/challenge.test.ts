@@ -9,7 +9,9 @@ import {
 	login,
 	loginError,
 	loginUrl,
+	monthCalendar,
 	sendChallenge,
+	streakDays,
 } from './challenge.ts';
 
 const report: Report = {
@@ -174,5 +176,98 @@ describe('groupByDate — 챌린지 기록 화면은 날짜별로 묶는다(2026
 
 	test('기록이 없으면 빈 배열', () => {
 		expect(groupByDate([])).toEqual([]);
+	});
+});
+
+// 한국 시각 2026-12-08 낮 12시(화요일)
+const NOW = Date.parse('2026-12-08T12:00:00+09:00');
+const on = (date: string) => ({
+	date,
+	course: '53-1권',
+	scope: '전체 범위 테스트',
+	correct: 1,
+	total: 3,
+	seconds: 60,
+});
+
+describe('streakDays — «N일째 연속 학습 중!»(2026-12-08)', () => {
+	test('오늘까지 하루도 안 빠진 날 수(같은 날 여러 번은 하루)', () => {
+		expect(
+			streakDays(
+				[
+					on('2026-12-05'),
+					on('2026-12-06'),
+					on('2026-12-07'),
+					on('2026-12-08'),
+					on('2026-12-08'),
+				],
+				NOW,
+			),
+		).toBe(4);
+	});
+
+	test('오늘 아직 안 풀었으면 어제까지로 센다', () => {
+		expect(streakDays([on('2026-12-06'), on('2026-12-07')], NOW)).toBe(2);
+	});
+
+	test('어제를 빠뜨렸으면 오늘만', () => {
+		expect(
+			streakDays([on('2026-12-05'), on('2026-12-06'), on('2026-12-08')], NOW),
+		).toBe(1);
+	});
+
+	test('어제도 오늘도 없으면 0', () => {
+		expect(streakDays([on('2026-12-05')], NOW)).toBe(0);
+		expect(streakDays([], NOW)).toBe(0);
+	});
+
+	test('달이 바뀌어도 이어서 센다', () => {
+		const dec1 = Date.parse('2026-12-01T09:00:00+09:00');
+		expect(
+			streakDays([on('2026-11-29'), on('2026-11-30'), on('2026-12-01')], dec1),
+		).toBe(3);
+	});
+});
+
+describe('monthCalendar — 이번 달 달력(2026-12-08)', () => {
+	const cal = monthCalendar(
+		[on('2026-12-03'), on('2026-12-05'), on('2026-12-05')],
+		NOW,
+	);
+	const status = (day: number) => cal.days[day - 1].status;
+
+	test('이번 달(한국 날짜)과 1일의 요일 — 2026-12-01 은 화요일', () => {
+		expect([cal.year, cal.month, cal.days.length, cal.firstWeekday]).toEqual([
+			2026, 12, 31, 2,
+		]);
+	});
+
+	test('기록 있는 날 done, 처음 기록 뒤 빠진 지난날 missed', () => {
+		expect(status(3)).toBe('done');
+		expect(status(4)).toBe('missed');
+		expect(status(5)).toBe('done');
+		expect(status(7)).toBe('missed');
+	});
+
+	test('처음 기록 전 날짜는 빨강이 아니다', () => {
+		expect(status(1)).toBe('before');
+		expect(status(2)).toBe('before');
+	});
+
+	test('오늘 안 풀었으면 today, 앞날은 future', () => {
+		expect(status(8)).toBe('today');
+		expect(status(9)).toBe('future');
+		expect(status(31)).toBe('future');
+	});
+
+	test('오늘 풀었으면 done', () => {
+		const c = monthCalendar([on('2026-12-08')], NOW);
+		expect(c.days[7].status).toBe('done');
+	});
+
+	test('지난달에 시작했으면 이번 달 1일부터 빠진 날은 missed', () => {
+		const c = monthCalendar([on('2026-11-20'), on('2026-12-02')], NOW);
+		expect(c.days[0].status).toBe('missed');
+		expect(c.days[1].status).toBe('done');
 	});
 });
