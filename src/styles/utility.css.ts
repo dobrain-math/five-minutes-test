@@ -12,12 +12,15 @@ export const page = style({
 	background: pageBackground,
 });
 
+// NOTE: 좌우만 정한다. 'padding: 0 32px' 처럼 위아래까지 쓰면 태블릿 미디어 쿼리가 뒤에 나와
+// 같이 붙인 content·heroInner 의 위아래 여백을 0 으로 덮었다(2026-12-08 /challenge 맨 아래 여백 0)
 const containerBase = style({
 	width: '100%',
 	margin: '0 auto',
-	padding: '0 20px',
+	paddingLeft: 20,
+	paddingRight: 20,
 	'@media': {
-		[breakpoints.tablet]: { padding: '0 32px' },
+		[breakpoints.tablet]: { paddingLeft: 32, paddingRight: 32 },
 	},
 });
 
