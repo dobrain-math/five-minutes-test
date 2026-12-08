@@ -516,6 +516,7 @@ export const historyCard = style({ marginBottom: 16 });
 export const historyList = style({
 	display: 'flex',
 	flexDirection: 'column',
+	marginTop: 12,
 	listStyle: 'none',
 });
 
