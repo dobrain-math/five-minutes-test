@@ -135,7 +135,7 @@ function CoursePicker() {
 		<main className={layout.page}>
 			{/* 리포트와 같은 파랑 머리 띠(brandBand) — 홈에도 브랜드가 보이게(2026-10-27) */}
 			<header className={brand.brandBand}>
-				<div className={`${layout.container.narrow} ${s.heroInner}`}>
+				<div className={s.heroInner}>
 					<div className={layout.titleRow}>
 						<h1 className={s.heroTitle}>{login?.name} 학생</h1>
 						<div className={s.heroActions}>

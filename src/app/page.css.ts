@@ -1,19 +1,25 @@
 import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 import { breakpoints, canHover, vars } from '@/styles/theme.css.ts';
 import { text } from '@/styles/typography.css.ts';
+import { container } from '@/styles/utility.css.ts';
 
 /**
  * 머리 띠 안쪽. 리포트(36/40, 태블릿 56/60)보다 낮게 — 홈은 입력이 주인공이라 띠는 브랜드만 보여 준다(원장님 «너무 과하지 않게» 2026-10-27).
  * 띠 바탕은 styles/brand.css.ts brandBand.
+ * NOTE: container.narrow(padding '0 20px')를 «물려받아» 이 파일이 utility.css 뒤에 오게 한다.
+ * 따로 붙이면 불러오는 순서에 따라 위아래 여백이 0 으로 덮였다(2026-12-08 /challenge 추가 때 홈·기록 화면 머리 띠)
  */
-export const heroInner = style({
-	position: 'relative',
-	paddingTop: 28,
-	paddingBottom: 30,
-	'@media': {
-		[breakpoints.tablet]: { paddingTop: 40, paddingBottom: 44 },
+export const heroInner = style([
+	container.narrow,
+	{
+		position: 'relative',
+		paddingTop: 28,
+		paddingBottom: 30,
+		'@media': {
+			[breakpoints.tablet]: { paddingTop: 40, paddingBottom: 44 },
+		},
 	},
-});
+]);
 
 export const heroTitle = style([
 	text.title1,

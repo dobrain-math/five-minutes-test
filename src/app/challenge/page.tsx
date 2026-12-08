@@ -45,7 +45,7 @@ export default function ChallengePage() {
 	return (
 		<main className={layout.page}>
 			<header className={brand.brandBand}>
-				<div className={`${layout.container.narrow} ${home.heroInner}`}>
+				<div className={home.heroInner}>
 					<div className={layout.titleRow}>
 						<h1 className={home.heroTitle}>챌린지 기록</h1>
 						<button
