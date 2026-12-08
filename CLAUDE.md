@@ -35,6 +35,7 @@ src/
   app/page.tsx          홈: 맨 위 파랑 머리 띠(brandBand, 리포트보다 낮게) + 칸 이름 앞 단계 번호(고르면 파랑 체크) + 권 카드 연산 칩(+파랑 −초록 ×보라) + 이름 input + 나이 가로 막대(range 드래그, 5세~중1 눈금) + 세로 종목 리스트(radiogroup) → start(courseId) 후 /test/:id
   app/test/page.tsx     상단 홈 버튼(누르면 화면 가운데 확인 창 <dialog> showModal 「처음 화면으로 이동」 → 계속 풀기 / 처음으로. Esc·바깥 누르기로 닫힘)·이름·타이머·「전체 풀기」 또는 「n번 + 유형 이름」·진행률, 문제 카드 그리드. 전체 풀기도 한 페이지(2026-10-29, 페이지 넘김 폐기) → 「채점하기」. 빈칸 있으면 한 번 확인. 터치 기기에서 답 칸에 커서가 있으면(자판이 떠 있으면) 아래 버튼 줄을 숨김(bottomBarAuto, pointer: coarse 만). 안드로이드 «뒤로»로 자판만 내리면(커서는 칸에 남음) visualViewport 높이가 돌아올 때 다시 보임
   app/report/page.tsx   buildReport → ReportView + 「결과 공유」(휴대폰 공유 시트, 안 되면 링크 복사)·「처음으로」
+  app/challenge/page.tsx  챌린지 기록만 보는 화면(2026-12-08): 날짜별 카드(utils/challenge groupByDate, 최근 날짜·최근 것부터) + «N일 참여 · 총 M회». 홈 머리 띠 «기록 보기 ›»·리포트 «챌린지 기록 N회 · 보기 ›»(components/ChallengeHistory)에서 들어옴. 로그인 없으면 홈으로
   app/share/page.tsx    /r/6글자(서버에서 받아 옴, 받는 동안 ReportSkeleton)·/s/코드·?r= 코드를 decodeReport → ReportView. 깨진 링크는 안내 화면
   components/ReportView 점수·시간, 종합 평가, 「강 · 약점분석」(전체 풀기만: RadarChart + 번호·이름·강점/약점·걸린 시간·맞힌 수 목록), 틀린 문제(접힘 → 보기, 유형별 묶음 utils/groupWrong — 번호·이름·N개 제목, 한 유형 풀이는 제목 생략). 한 유형 풀이는 분석 칸 없음 + 머리 띠에 「n번 유형 · 이름」. 모든 화면 800px 한 단
   components/RadarChart  유형별 정답률 n각형(SVG 직접, 라이브러리 없음). 꼭짓점 = 유형 번호, 강점 파랑·약점 빨강
@@ -43,7 +44,7 @@ src/
   components/IconButton.css.ts 32px 원형 아이콘 버튼(시험 화면 홈 버튼). 옛 ThemeToggle 의 모양만 남김
 ```
 
-라우트: `/` · `/test/:testId` (전체 풀기) · `/test/:testId/:n` (n번 유형, 1부터) · `/report/:testId(/:n)` · `/r/6글자` · `/s/코드` · `/share?r=코드` (testId = Course.id, 예: `basic`, `53-1`). 주소가 바뀌면 맨 위로 스크롤(layout.tsx ScrollToTop)
+라우트: `/` · `/test/:testId` (전체 풀기) · `/test/:testId/:n` (n번 유형, 1부터) · `/report/:testId(/:n)` · `/challenge` · `/r/6글자` · `/s/코드` · `/share?r=코드` (testId = Course.id, 예: `basic`, `53-1`). 주소가 바뀌면 맨 위로 스크롤(layout.tsx ScrollToTop)
 
 ## 정해진 규칙 (사용자 결정)
 

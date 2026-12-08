@@ -511,7 +511,21 @@ export const shareIcon = style({ width: 20, height: 20, flexShrink: 0 });
 
 // ── 챌린지 기록(2026-11-17) ─────────────────────────────────
 
-export const historyCard = style({ marginBottom: 16 });
+/** 리포트 «챌린지 기록 N회 · 보기 ›» 카드 한 줄 — /challenge 로(2026-12-08) */
+export const historyLink = style({
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'space-between',
+	gap: 12,
+	marginBottom: 16,
+	textDecoration: 'none',
+	selectors: {
+		'&:focus-visible': {
+			outline: `1px solid ${vars.color.blue700}`,
+			outlineOffset: 2,
+		},
+	},
+});
 
 export const historyList = style({
 	display: 'flex',

@@ -3,6 +3,7 @@ import type { Report } from '@/@types/test';
 import {
 	challengeDays,
 	challengeRecord,
+	groupByDate,
 	isChallengeCode,
 	isDoneToday,
 	login,
@@ -130,4 +131,48 @@ test('로그인 실패 문구', () => {
 	expect(loginError('network')).toBe(
 		'기록 시트에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
 	);
+});
+
+describe('groupByDate — 챌린지 기록 화면은 날짜별로 묶는다(2026-12-08)', () => {
+	const row = (date: string, correct: number) => ({
+		date,
+		course: '53-1권',
+		scope: '전체 범위 테스트',
+		correct,
+		total: 57,
+		seconds: 300,
+	});
+
+	test('최근 날짜부터, 그날 안에서도 최근 것부터', () => {
+		const groups = groupByDate([
+			row('2026-12-04', 1),
+			row('2026-12-04', 2),
+			row('2026-12-05', 3),
+			row('2026-12-05', 4),
+			row('2026-12-05', 5),
+			row('2026-12-08', 6),
+		]);
+		expect(groups.map((g) => g.date)).toEqual([
+			'2026-12-08',
+			'2026-12-05',
+			'2026-12-04',
+		]);
+		expect(groups[1].items.map((r) => r.correct)).toEqual([5, 4, 3]);
+	});
+
+	test('시트 순서가 날짜순이 아니어도 같은 날짜는 한 묶음', () => {
+		const groups = groupByDate([
+			row('2026-12-05', 1),
+			row('2026-12-04', 2),
+			row('2026-12-05', 3),
+		]);
+		expect(groups.map((g) => [g.date, g.items.length])).toEqual([
+			['2026-12-05', 2],
+			['2026-12-04', 1],
+		]);
+	});
+
+	test('기록이 없으면 빈 배열', () => {
+		expect(groupByDate([])).toEqual([]);
+	});
 });

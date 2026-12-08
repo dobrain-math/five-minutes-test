@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
+import ChallengePage from '@/app/challenge/page.tsx';
 import HomePage from '@/app/page.tsx';
 import ReportPage from '@/app/report/page.tsx';
 import SharePage from '@/app/share/page.tsx';
@@ -26,6 +27,7 @@ export default function Layout() {
 				{/* NOTE: 끝의 :part = 유형 번호(1부터). 없으면 전체 풀기(2026-10-22). */}
 				<Route path="/test/:testId/:part?" element={<TestPage />} />
 				<Route path="/report/:testId/:part?" element={<ReportPage />} />
+				<Route path="/challenge" element={<ChallengePage />} />
 				<Route path="/r/:id" element={<SharePage />} />
 				<Route path="/s/:code" element={<SharePage />} />
 				{/* NOTE: 2026-10-20 이전에 보낸 긴 링크(/share?r=코드)도 계속 열린다. */}

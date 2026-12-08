@@ -64,6 +64,22 @@ export const loginUrl = (base: string, name: string, code: string) =>
 export const challengeDays = (history: ChallengeDay[]) =>
 	new Set(history.map((h) => h.date)).size;
 
+/**
+ * 챌린지 기록 화면(/challenge): 같은 날 기록을 한 묶음으로, 최근 날짜·최근 것부터(2026-12-08).
+ * 시트는 오래된 것부터 쌓이지만 순서가 섞여 와도 날짜(YYYY-MM-DD 글자 비교)로 다시 줄 세운다
+ */
+export function groupByDate(history: ChallengeDay[]) {
+	const byDate = new Map<string, ChallengeDay[]>();
+	for (const day of [...history].reverse()) {
+		const items = byDate.get(day.date);
+		if (items) items.push(day);
+		else byDate.set(day.date, [day]);
+	}
+	return [...byDate]
+		.map(([date, items]) => ({ date, items }))
+		.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
 export function loginError(error: LoginFailure) {
 	if (error === 'network')
 		return '기록 시트에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';

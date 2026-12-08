@@ -519,3 +519,9 @@ export const loginLogo = style({
 	margin: '0 auto 20px',
 	'@media': { [breakpoints.tablet]: { width: 180, marginBottom: 24 } },
 });
+
+/** 머리 띠 «챌린지 N일째 참여 중!» 옆 «기록 보기 ›» — /challenge 로(2026-12-08) */
+export const historyLink = style([
+	logoutButton,
+	{ marginLeft: 'auto', textDecoration: 'none' },
+]);

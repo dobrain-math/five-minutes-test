@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { CheckIcon } from '@heroicons/react/16/solid';
 import type { Course, Operator } from '@/@types/test';
 import * as modal from '@/components/Modal.css.ts';
@@ -151,6 +151,11 @@ function CoursePicker() {
 								? `챌린지 ${days}일째 참여 중!`
 								: '오늘부터 챌린지를 시작해 보세요!'}
 						</span>
+						{days > 0 && (
+							<Link to="/challenge" className={s.historyLink}>
+								기록 보기 ›
+							</Link>
+						)}
 					</div>
 				</div>
 			</header>
