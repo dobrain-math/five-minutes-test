@@ -109,14 +109,42 @@ export type CalendarStatus = 'done' | 'missed' | 'today' | 'future' | 'before';
  * 챌린지 기록 화면 맨 위 이번 달 달력(2026-12-08). 빨강(missed)은 처음 기록한 날 이후의 지난날만 —
  * 챌린지를 시작하기 전 날짜까지 빨강이면 억울하다. 주말도 평일과 같게 센다
  */
-export function monthCalendar(history: ChallengeDay[], now = Date.now()) {
+export type YearMonth = { year: number; month: number };
+
+/** 달 넘기기 — 1월의 앞은 지난해 12월 */
+export const shiftMonth = (
+	{ year, month }: YearMonth,
+	by: number,
+): YearMonth => {
+	const d = new Date(Date.UTC(year, month - 1 + by, 1));
+	return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
+};
+
+/** 'YYYY-MM' — 달끼리 글자로 비교 */
+const monthKey = ({ year, month }: YearMonth) =>
+	`${year}-${String(month).padStart(2, '0')}`;
+
+/**
+ * view = 보는 달(없으면 이번 달). «<»·«>»로 넘겨 본다(2026-12-08) —
+ * 처음 기록한 달까지만 앞으로(hasPrev), 이번 달까지만 뒤로(hasNext)
+ */
+export function monthCalendar(
+	history: ChallengeDay[],
+	now = Date.now(),
+	view?: YearMonth,
+) {
 	const today = kstDate(now);
-	const [year, month] = today.split('-').map(Number);
+	const current = {
+		year: Number(today.slice(0, 4)),
+		month: Number(today.slice(5, 7)),
+	};
+	const { year, month } = view ?? current;
+	const key = monthKey({ year, month });
 	const dates = new Set(history.map((h) => h.date));
 	const first = [...dates].sort()[0];
 	const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
 	const days = Array.from({ length: count }, (_, i) => {
-		const date = `${today.slice(0, 8)}${String(i + 1).padStart(2, '0')}`;
+		const date = `${key}-${String(i + 1).padStart(2, '0')}`;
 		const status: CalendarStatus = dates.has(date)
 			? 'done'
 			: date === today
@@ -134,6 +162,8 @@ export function monthCalendar(history: ChallengeDay[], now = Date.now()) {
 		/** 1일의 요일(0 일요일) — 달력 앞 빈칸 수 */
 		firstWeekday: new Date(Date.UTC(year, month - 1, 1)).getUTCDay(),
 		days,
+		hasPrev: first !== undefined && first.slice(0, 7) < key,
+		hasNext: key < monthKey(current),
 	};
 }
 

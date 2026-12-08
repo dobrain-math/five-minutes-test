@@ -40,24 +40,58 @@ const tint = (color: string, percent: number) =>
 
 export const calendarCard = style({ marginBottom: 16 });
 
+/** «‹ 2026년 12월 ›» 달 넘김 줄 */
 export const calendarHeader = style({
 	display: 'flex',
-	alignItems: 'baseline',
-	justifyContent: 'space-between',
-	gap: 12,
-	marginBottom: 16,
+	alignItems: 'center',
+	justifyContent: 'center',
+	gap: 16,
+	marginBottom: 12,
 });
 
 /** «N일째 연속 학습 중!» — 달력 칸의 주인공 */
 export const streak = style([
 	text.title2,
-	{ color: vars.color.blue700, wordBreak: 'keep-all' },
+	{ marginBottom: 16, color: vars.color.blue700, wordBreak: 'keep-all' },
 ]);
 
 export const calendarMonth = style([
-	text.label,
-	{ flexShrink: 0, color: vars.color.grey500 },
+	text.body1,
+	text.number,
+	{
+		minWidth: 112,
+		textAlign: 'center',
+		fontWeight: vars.font.weight.bold,
+		color: vars.color.grey900,
+	},
 ]);
+
+/** «‹»·«›» 32px 원형 버튼. 넘길 달이 없으면 흐리게(disabled) */
+export const monthButton = style({
+	display: 'grid',
+	placeItems: 'center',
+	width: 32,
+	height: 32,
+	padding: 0,
+	border: 'none',
+	borderRadius: vars.radius.full,
+	color: vars.color.grey700,
+	background: tint(vars.color.grey500, 12),
+	cursor: 'pointer',
+	selectors: {
+		'&:disabled': {
+			color: vars.color.grey300,
+			background: 'none',
+			cursor: 'default',
+		},
+		'&:focus-visible': {
+			outline: `1px solid ${vars.color.blue700}`,
+			outlineOffset: 2,
+		},
+	},
+});
+
+export const monthIcon = style({ width: 18, height: 18 });
 
 export const calendarGrid = style({
 	display: 'grid',

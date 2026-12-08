@@ -11,6 +11,7 @@ import {
 	loginUrl,
 	monthCalendar,
 	sendChallenge,
+	shiftMonth,
 	streakDays,
 } from './challenge.ts';
 
@@ -269,5 +270,42 @@ describe('monthCalendar — 이번 달 달력(2026-12-08)', () => {
 		const c = monthCalendar([on('2026-11-20'), on('2026-12-02')], NOW);
 		expect(c.days[0].status).toBe('missed');
 		expect(c.days[1].status).toBe('done');
+	});
+});
+
+describe('monthCalendar — 지난달로 넘겨 보기(2026-12-08)', () => {
+	const history = [on('2026-10-30'), on('2026-11-02'), on('2026-11-04')];
+
+	test('보는 달을 주면 그 달 달력 — 2026-11-01 은 일요일', () => {
+		const c = monthCalendar(history, NOW, { year: 2026, month: 11 });
+		expect([c.year, c.month, c.days.length, c.firstWeekday]).toEqual([
+			2026, 11, 30, 0,
+		]);
+		expect(c.days[1].status).toBe('done');
+		expect(c.days[2].status).toBe('missed');
+		expect(c.days[29].status).toBe('missed');
+	});
+
+	test('처음 기록한 달까지만 앞으로, 이번 달까지만 뒤로 넘긴다', () => {
+		const dec = monthCalendar(history, NOW);
+		expect([dec.hasPrev, dec.hasNext]).toEqual([true, false]);
+		const oct = monthCalendar(history, NOW, { year: 2026, month: 10 });
+		expect([oct.hasPrev, oct.hasNext]).toEqual([false, true]);
+	});
+
+	test('기록이 없으면 넘길 달이 없다', () => {
+		const c = monthCalendar([], NOW);
+		expect([c.hasPrev, c.hasNext]).toEqual([false, false]);
+	});
+
+	test('해가 바뀌는 달 넘김 — 1월의 앞은 지난해 12월', () => {
+		expect(shiftMonth({ year: 2027, month: 1 }, -1)).toEqual({
+			year: 2026,
+			month: 12,
+		});
+		expect(shiftMonth({ year: 2026, month: 12 }, 1)).toEqual({
+			year: 2027,
+			month: 1,
+		});
 	});
 });

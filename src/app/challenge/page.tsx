@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import * as home from '@/app/page.css.ts';
 import * as report from '@/components/ReportView.css.ts';
 import { useTestSessionStore } from '@/store/useTestSessionStore.ts';
@@ -8,10 +9,12 @@ import * as layout from '@/styles/utility.css.ts';
 import {
 	type CalendarStatus,
 	type ChallengeDay,
+	type YearMonth,
 	challengeDays,
 	login as fetchLogin,
 	groupByDate,
 	monthCalendar,
+	shiftMonth,
 	streakDays,
 } from '@/utils/challenge.ts';
 import { formatCardDate } from '@/utils/formatDate.ts';
@@ -33,16 +36,43 @@ const STATUS_LABEL: Record<CalendarStatus, string> = {
 /** 기록 화면 맨 위: «N일째 연속 학습 중!» + 이번 달 달력(참여 파랑 · 빠진 날 빨강, 2026-12-08) */
 function ChallengeCalendar({ history }: { history: ChallengeDay[] }) {
 	const streak = streakDays(history);
-	const { month, firstWeekday, days } = monthCalendar(history);
+	// 보는 달. undefined = 이번 달 — «<»·«>»로 넘긴다(2026-12-08)
+	const [view, setView] = useState<YearMonth>();
+	const { year, month, firstWeekday, days, hasPrev, hasNext } = monthCalendar(
+		history,
+		undefined,
+		view,
+	);
+	const go = (by: number) => setView(shiftMonth({ year, month }, by));
 	return (
 		<section className={`${layout.card} ${s.calendarCard}`}>
+			<h2 className={s.streak}>
+				{streak > 0
+					? `${streak}일째 연속 학습 중!`
+					: '오늘부터 연속 학습을 시작해 보세요!'}
+			</h2>
 			<div className={s.calendarHeader}>
-				<h2 className={s.streak}>
-					{streak > 0
-						? `${streak}일째 연속 학습 중!`
-						: '오늘부터 연속 학습을 시작해 보세요!'}
-				</h2>
-				<span className={s.calendarMonth}>{month}월</span>
+				<button
+					type="button"
+					className={s.monthButton}
+					onClick={() => go(-1)}
+					disabled={!hasPrev}
+					aria-label="지난달"
+				>
+					<ChevronLeftIcon className={s.monthIcon} strokeWidth={2.25} />
+				</button>
+				<span className={s.calendarMonth} aria-live="polite">
+					{year}년 {month}월
+				</span>
+				<button
+					type="button"
+					className={s.monthButton}
+					onClick={() => go(1)}
+					disabled={!hasNext}
+					aria-label="다음 달"
+				>
+					<ChevronRightIcon className={s.monthIcon} strokeWidth={2.25} />
+				</button>
 			</div>
 			<ol className={s.calendarGrid}>
 				{WEEKDAYS.map((w) => (
