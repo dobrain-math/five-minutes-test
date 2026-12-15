@@ -33,7 +33,7 @@ export type ChallengeLogin = {
 	name: string;
 	age: string;
 	code: string;
-	/** 오늘 이미 풀었으면 true — 홈 머리 띠에 «오늘 완료» 뱃지로만 보인다(묻던 확인 창은 2026-12-15 없앰) */
+	/** 오늘 이미 풀었으면 true — 홈 머리 띠에 «오늘 챌린지 완료/미완료» 뱃지로만 보인다(묻던 확인 창은 2026-12-15 없앰) */
 	doneToday: boolean;
 	history: ChallengeDay[];
 };

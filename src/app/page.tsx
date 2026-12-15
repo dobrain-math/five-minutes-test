@@ -59,7 +59,7 @@ function CoursePicker() {
 	const [courseId, setCourseId] = useState<string | null>(null);
 	const days = login ? challengeDays(login.history) : 0;
 	// 하루 한 번 제한(2026-11-24)도, 오늘 이미 풀었을 때 묻던 확인 창도 없앴다(2026-12-15 — 막으면 학생들이 잘 안 씀).
-	// 대신 머리 띠에 «오늘 완료 / 오늘 아직» 뱃지로 표시만 한다
+	// 대신 머리 띠에 «오늘 챌린지 완료(초록) / 미완료(빨강)» 뱃지로 표시만 한다
 	const doneToday = login?.doneToday ?? false;
 	const logout = () => {
 		autoLogin.set(null);
@@ -140,7 +140,7 @@ function CoursePicker() {
 						{login?.age && <span className={s.heroBadge}>{login.age}</span>}
 						<span className={s.todayBadge} data-done={doneToday}>
 							{doneToday && <CheckIcon className={s.todayCheck} aria-hidden />}
-							{doneToday ? '오늘 완료' : '오늘 아직'}
+							{doneToday ? '오늘 챌린지 완료' : '오늘 챌린지 미완료'}
 						</span>
 						<span className={s.heroStreak}>
 							{days > 0

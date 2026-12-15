@@ -477,17 +477,17 @@ export const heroBadge = style([
 	},
 ]);
 
-/** 오늘 챌린지 여부(2026-12-15) — 막지 않고 표시만. 했으면 흰 바탕 + 체크로 눈에 띄게 */
+/** 오늘 챌린지 여부(2026-12-15) — 막지 않고 표시만. 완료 초록·미완료 빨강(사용자) */
 export const todayBadge = style([
 	heroBadge,
 	{
 		display: 'inline-flex',
 		alignItems: 'center',
 		gap: 3,
+		background: vars.color.red500,
 		selectors: {
 			'&[data-done="true"]': {
-				color: vars.color.blue700,
-				background: '#ffffff',
+				background: vars.color.green500,
 			},
 		},
 	},
