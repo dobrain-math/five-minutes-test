@@ -33,7 +33,7 @@ export type ChallengeLogin = {
 	name: string;
 	age: string;
 	code: string;
-	/** 오늘 이미 풀었으면 true — 다시 풀 때 홈에서 한 번 묻는다(하루 한 번 제한은 2026-11-24 없앰) */
+	/** 오늘 이미 풀었으면 true — 홈 머리 띠에 «오늘 완료» 뱃지로만 보인다(묻던 확인 창은 2026-12-15 없앰) */
 	doneToday: boolean;
 	history: ChallengeDay[];
 };
