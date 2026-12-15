@@ -473,13 +473,14 @@ export const heroBadge = style([
 		borderRadius: vars.radius.full,
 		fontWeight: vars.font.weight.semibold,
 		color: '#ffffff',
-		// 오늘 챌린지 뱃지와 같은 모양으로 — 흰 1px 테두리(불투명도 80%, 2026-12-15 사용자)
-		border: '1px solid rgba(255, 255, 255, 0.8)',
+		// 오늘 챌린지 뱃지와 같은 모양으로 — 흰 0.5px 테두리(불투명도 80%, 2026-12-15 사용자).
+		// NOTE: 1배율 화면에서는 브라우저가 1px 로 그린다. 휴대폰(2·3배율)에서만 실제로 가늘어진다
+		border: '0.5px solid rgba(255, 255, 255, 0.8)',
 		background: 'rgba(255, 255, 255, 0.2)',
 	},
 ]);
 
-/** 오늘 챌린지 여부(2026-12-15) — 막지 않고 표시만. 완료 초록·미완료 빨강, 단색은 부담스러워 옅은 채우기 + 1px 테두리(사용자) */
+/** 오늘 챌린지 여부(2026-12-15) — 막지 않고 표시만. 완료 초록·미완료 빨강, 단색은 부담스러워 옅은 채우기 + 테두리(굵기는 heroBadge 0.5px, 사용자) */
 export const todayBadge = style([
 	heroBadge,
 	{
