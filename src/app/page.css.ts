@@ -473,6 +473,8 @@ export const heroBadge = style([
 		borderRadius: vars.radius.full,
 		fontWeight: vars.font.weight.semibold,
 		color: '#ffffff',
+		// 오늘 챌린지 뱃지와 같은 모양으로 — 흰 1px 테두리(불투명도 80%, 2026-12-15 사용자)
+		border: '1px solid rgba(255, 255, 255, 0.8)',
 		background: 'rgba(255, 255, 255, 0.2)',
 	},
 ]);
@@ -484,11 +486,11 @@ export const todayBadge = style([
 		display: 'inline-flex',
 		alignItems: 'center',
 		gap: 3,
-		border: `1px solid ${vars.color.red500}`,
+		borderColor: `color-mix(in srgb, ${vars.color.red500} 80%, transparent)`,
 		background: `color-mix(in srgb, ${vars.color.red500} 22%, transparent)`,
 		selectors: {
 			'&[data-done="true"]': {
-				borderColor: vars.color.green500,
+				borderColor: `color-mix(in srgb, ${vars.color.green500} 80%, transparent)`,
 				background: `color-mix(in srgb, ${vars.color.green500} 22%, transparent)`,
 			},
 		},
