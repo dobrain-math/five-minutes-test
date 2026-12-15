@@ -60,7 +60,7 @@ export default function ReportPage() {
 		if (!ready || !login) return;
 		// NOTE: 화면 값(session)은 옛 값일 수 있다 — 효과가 두 번 돌면(개발 StrictMode) 두 번 보냈다. 저장소에서 바로 읽는다
 		const latest = useTestSessionStore.getState();
-		// 홈으로 돌아가면 다시 풀기 확인 창이 뜨도록 로그인 값(doneToday·기록)도 새로 바꿔 둔다
+		// 홈으로 돌아가면 «N일째 참여 중»·기록이 맞도록 로그인 값(doneToday·기록)도 새로 바꿔 둔다
 		const apply = (fresh: ChallengeLogin) => {
 			useTestSessionStore.getState().setLogin(fresh);
 			setHistory(fresh.history);
