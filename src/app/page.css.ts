@@ -477,17 +477,19 @@ export const heroBadge = style([
 	},
 ]);
 
-/** 오늘 챌린지 여부(2026-12-15) — 막지 않고 표시만. 완료 초록·미완료 빨강(사용자) */
+/** 오늘 챌린지 여부(2026-12-15) — 막지 않고 표시만. 완료 초록·미완료 빨강, 단색은 부담스러워 옅은 채우기 + 1px 테두리(사용자) */
 export const todayBadge = style([
 	heroBadge,
 	{
 		display: 'inline-flex',
 		alignItems: 'center',
 		gap: 3,
-		background: vars.color.red500,
+		border: `1px solid ${vars.color.red500}`,
+		background: `color-mix(in srgb, ${vars.color.red500} 22%, transparent)`,
 		selectors: {
 			'&[data-done="true"]': {
-				background: vars.color.green500,
+				borderColor: vars.color.green500,
+				background: `color-mix(in srgb, ${vars.color.green500} 22%, transparent)`,
 			},
 		},
 	},
